@@ -21,7 +21,9 @@ const TOKENS_PER_MILLION = 1_000_000;
 /** Monthly list-price cost of one workload line, in USD. */
 export function monthlyCost(usage: UsageLine, price: TokenPrice): number {
   const { requestsPerMonth, avgInputTokens, avgOutputTokens } = usage;
-  for (const [name, value] of Object.entries(usage)) {
+  // Check only the three numeric fields: callers may pass a wider object
+  // (e.g. a full WorkloadLine with a string id), which TypeScript allows.
+  for (const [name, value] of Object.entries({ requestsPerMonth, avgInputTokens, avgOutputTokens })) {
     if (!Number.isFinite(value) || value < 0) {
       throw new RangeError(`${name} must be a non-negative number, got ${value}`);
     }
